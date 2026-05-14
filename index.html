@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agile Pods Team Charter</title>
+
+<style>
+body {
+  font-family: Arial;
+  background:#f4f6f9;
+  margin:0;
+}
+
+header {
+  background:#1f4e79;
+  color:#fff;
+  padding:20px;
+  text-align:center;
+}
+
+.container {
+  padding:20px;
+}
+
+/* ✅ 搜索栏 */
+input {
+  padding:10px;
+  width:100%;
+  margin-bottom:15px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+
+/* ✅ 表格 */
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  table-layout: fixed;  /* ⭐ 关键：列对齐 */
+}
+
+th,td {
+  padding:10px;
+  border-bottom:1px solid #ddd;
+}
+
+th {
+  background:#eef3f8;
+  font-weight:bold;
+}
+
+/* ✅ 固定列宽（解决错位） */
+th:nth-child(1), td:nth-child(1) { width:30%; }
+th:nth-child(2), td:nth-child(2) { width:40%; }
+th:nth-child(3), td:nth-child(3) { width:30%; text-align:center; }
+
+/* ✅ 按钮 */
+a {
+  display:inline-block;
+  background:#1f4e79;
+  color:white;
+  padding:6px 12px;
+  border-radius:6px;
+  text-decoration:none;
+  font-size:13px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+  <h1>Agile Pods Team Charter</h1>
+</header>
+
+<div class="container">
+
+<input type="text" id="search" placeholder="Search by name or email..." onkeyup="filterTable()">
+
+<table id="table">
+<thead>
+<tr>
+  <th>Name</th>
+  <th>Email</th>
+  <th>Personal Profile</th>
+</tr>
+</thead>
+
+<tbody id="tbody"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+// ✅ ✅ ✅ 完整75人数据（含TNumber）
+const people = [
+["Jerry Chen","chen.j.130@pg.com","EW1727"],
+["ELAINE CHEN","chen.m.29@pg.com","DG1809"],
+["Miranda Chen","chen.mi@pg.com","TS2727"],
+["Chen Yutong","chen.y.54@pg.com","FE8738"],
+["Rudia Chen","chen.z.15@pg.com","DG0549"],
+["Eric Chen","chen.zh.11@pg.com","CD7346"],
+["Zack Cong","cong.z@pg.com","EO8452"],
+["Maple Cui","cui.z.1@pg.com","DG0842"],
+["Deng Weihong","deng.we@pg.com","BH7524"],
+["Dong Qiuyue","dong.q.1@pg.com","DY5819"],
+["Fan Anwen","fan.a.4@pg.com","EN1258"],
+["Fang Jieyu","fang.j.8@pg.com","EM7405"],
+["Ge Chenxi","ge.c.5@pg.com","ES7308"],
+["Hua Wenyu","Hua.w@pg.com","DV7026"],
+["Jiang Bingjie","jiang.b.11@pg.com","ET3344"],
+["Jin Kaiqi","jin.k@pg.com","EZ3034"],
+["Li Chunlin","li.ch.23@pg.com","CG2697"],
+["Li Huimeng","li.h.48@pg.com","EC8914"],
+["Keira Li","li.j.151@pg.com","ER2362"],
+["Li Lu","Li.l.82@pg.com","DV3990"],
+["Li Yajun","Li.y.176@pg.com","EN4025"],
+["Li Zitong","li.z.3@pg.com","FD5527"],
+["Liu Dengke","liu.d.27@pg.com","ET2623"],
+["Liu Xin","liu.x.2@pg.com","EZ3035"],
+["Liu Xinxin","liu.xx@pg.com","CR8755"],
+["Alan Liu","liu.zi@pg.com","BO5737"],
+["Freeda Lu","Lu.h.20@pg.com","EE9443"],
+["Ma Kaiyan","ma.k.1@pg.com","FC4457"],
+["Christina Ma","ma.y.12@pg.com","DX7354"],
+["Mei Ting","mei.t@pg.com","FD9034"],
+["Anson Ou","ou.j@pg.com","CT5549"],
+["Ouyang Liyue","ouyang.l@pg.com","DU6301"],
+["Ouyang Eric","ouyang.yi@pg.com","CD7906"],
+["Perry Pan","pan.b.2@pg.com","DM2441"],
+["Pan Jie","pan.z.1@pg.com","CY1379"],
+["Ren Erin","ren.y.11@pg.com","EM7936"],
+["Song Manjin","song.m.2@pg.com","ER4085"],
+["Song Zhen","song.z.3@pg.com","EJ2812"],
+["Sun Qifeng","sun.q.5@pg.com","BW6707"],
+["Jessie Tan","Tan.ji@pg.com","CC5909"],
+["Wang Nan","wang.n.22@pg.com","EN2339"],
+["Wang Pinghua","wang.p.3@pg.com","DR7998"],
+["Wang Xin","wang.x.11@pg.com","EZ1965"],
+["Wu Huaxing","wu.h.24@pg.com","EJ6427"],
+["Jelly Wu","wu.j.77@pg.com","EM0948"],
+["Xiang Yujia","xiang.y.8@pg.com","FE9565"],
+["Jerry Xu","xu.h.14@pg.com","DR8002"],
+["Crystal Xu","xu.z.7@pg.com","DA1678"],
+["Yang Jie","yang.ji.4@pg.com","BM2487"],
+["Yang Jin","yang.jy.1@pg.com","EJ6430"],
+["Alina Yang","yang.ya.2@pg.com","BO7998"],
+["Yang Zoey","yang.z.10@pg.com","DR6853"],
+["Amber Ye","ye.b@pg.com","EN0549"],
+["Ye Ye","ye.ye@pg.com","CF2139"],
+["Zhang Che","zhang.c.54@pg.com","EM0951"],
+["Zhang Jiaxiang","zhang.j.147@pg.com","ER4088"],
+["Zhang Lvwei","zhang.l.10@pg.com","FE8904"],
+["Patsy Zhang","zhang.pa.1@pg.com","AT7339"],
+["Zhang Sen","Zhang.s.37@pg.com","DR8888"],
+["Frank Zhang","Zhang.z.53@pg.com","EC4303"],
+["Yoyo Zhang","zhang.z.59@pg.com","EF5097"],
+["Zhao Kai","zhao.k.4@pg.com","FB4499"],
+["Connor Zhao","Zhao.y.56@pg.com","ET4172"],
+["Zoe Zheng","zheng.c.1@pg.com","EZ1606"],
+["Victor Zheng","zheng.h.4@pg.com","EF2232"],
+["Cece Zheng","zheng.j.11@pg.com","DV3464"],
+["Byron Zhou","Zhou.by@pg.com","BY9382"],
+["Ryan Zhu","zhu.h.24@pg.com","EK1394"],
+["Zhu Yifan","zhu.y.1@pg.com","EZ3027"],
+["Zou Jiyun","Zou.j.5@pg.com","EC8884"],
+["Zou Xuqing","zou.x.1@pg.com","EZ3571"],
+["Zou Yantong","zou.y.7@pg.com","DG1242"],
+["zhang xiran","zhang.x.32@pg.com","FH6386"],
+["shan jinfeng","shan.j@pg.com","FI1059"],
+["huang wenqi","huang.v.2@pg.com","FH6385"]
+];
+
+// 渲染
+const tbody = document.getElementById("tbody");
+
+people.forEach(p=>{
+  tbody.innerHTML += `
+    <tr>
+      <td>${p[0]}</td>
+      <td>${p[1]}</td>
+      <td>
+        <a href="https://identitycentral.pg.com/people/${p[2]}" target="_blank">
+          View Profile
+        </a>
+      </td>
+    </tr>`;
+});
+
+// 搜索
+function filterTable(){
+  const val = document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll("#tbody tr").forEach(row=>{
+    row.style.display = row.innerText.toLowerCase().includes(val) ? "" : "none";
+  });
+}
+
+</script>
+
+</body>
+</html>
+``
